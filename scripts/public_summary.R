@@ -1,0 +1,6 @@
+args<-commandArgs(TRUE);source<-args[1];out<-args[2];dir.create(out,recursive=TRUE,showWarnings=FALSE)
+files<-list.files(source,pattern='callability.tsv$',full.names=TRUE);stopifnot(length(files)==4)
+data<-do.call(rbind,lapply(files,read.delim));write.csv(data,file.path(out,'public_read_callability.csv'),row.names=FALSE)
+library(ggplot2)
+p<-ggplot(data,aes(sample,callable_fraction))+geom_col(fill='#176a80')+geom_hline(yintercept=.9,linetype=2)+coord_flip()+labs(x=NULL,y='Fraction of reference with depth at least 5',subtitle='Reduced CDC demonstration reads; 90% gate required for a public core phylogeny')+theme_bw()
+ggsave(file.path(out,'public_read_callability.png'),p,width=8,height=4,dpi=300)

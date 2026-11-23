@@ -1,0 +1,16 @@
+name: candida-surveillance
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base>=4.4
+  - r-ggplot2
+  - r-ape
+  - r-jsonlite
+  - python>=3.11
+  - python-docx
+  - nextflow>=24.10
+  - quarto
+  - bwa
+  - samtools
+  - bcftools
+  - fastp
+  - iqtree

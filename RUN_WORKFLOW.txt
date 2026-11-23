@@ -1,0 +1,44 @@
+CANDIDA AURIS SURVEILLANCE METHODS PORTFOLIO
+Author: Vusumuzi Mabasa
+Location: D:\Candida-Auris-Surveillance-NF
+
+PORTABLE LINUX RECIPE
+  conda env create -f environment.yml
+  conda activate candida-surveillance
+  nextflow run main.nf --reps 100
+  nextflow run main.nf -profile smoke --outdir results-smoke
+  python scripts/fetch_public.py
+  nextflow run public_reads.nf
+  Rscript --vanilla scripts/public_summary.R results/public_reads results/public_summary
+  Rscript --vanilla scripts/plot_ml.R results/phylogeny/synthetic_ml.treefile results/simulation/synthetic_ml_phylogeny.png
+  python tests/audit.py
+  python scripts/build_documentation.py
+  quarto render report/Candida_Auris_Report.qmd --to docx
+  python scripts/style_report.py report/Candida_Auris_Report.docx
+
+TESTED TOSHIBA EXECUTION
+Nextflow ran in WSL; scientific R used Windows R 4.5.1 through interoperability.
+  cd /mnt/d/Candida-Auris-Surveillance-NF
+  /mnt/d/Hospital-AMR-Genomic-Surveillance/work/nextflow run main.nf --rscript "/mnt/c/Program Files/R/R-4.5.1/bin/Rscript.exe" --windows_r true --iqtree /home/vusi/miniforge3/envs/wastewater-phylogeny/bin/iqtree2 --reps 100
+run_local.sh records the existing tool PATH for the public sequencing branch.
+Native Linux environment recreation was specified, not independently rebuilt.
+Run each branch separately; when resuming, name the intended session explicitly
+if other branches have run meanwhile (nextflow log lists previous sessions).
+Exact R package versions are in results/simulation/sessionInfo.txt.
+
+DATA PROVENANCE AND GATES
+provenance/public_input_manifest.csv records nine upstream files at a fixed CDC
+repository commit, with size and SHA256 checksums. Public reads are intentionally
+reduced demonstration subsets, not complete SRA runs. They are not a clinical
+validation cohort. Raw files are ignored in cache; compact QC outputs are public.
+All four subsets failed the 90% depth-five gate; no public-data tree was inferred.
+The ML tree uses explicitly nonbiological synthetic 6-kb sequence fixtures.
+Passing variant tables list sequence differences, not antifungal resistance.
+Variant tables were exported from completed cached VCFs with the helper script;
+the workflow now declares that same export as a process output for future runs.
+No public species identification, clade assignment or susceptibility inference is
+claimed. A full MycoSNP analysis requires additional organism-specific processing.
+
+PUBLICATION
+README.md embeds the principal figures and result tables. The Word report and
+matching Quarto source are in report/. Original Hospital-AMR results are intact.

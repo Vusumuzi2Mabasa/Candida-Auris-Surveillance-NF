@@ -1,0 +1,6 @@
+args<-commandArgs(TRUE);tree<-ape::read.tree(args[1]);png(args[2],width=2400,height=2400,res=250)
+plot(tree,type='fan',use.edge.length=FALSE,cex=.7,main='Synthetic maximum likelihood topology')
+support<-suppressWarnings(as.numeric(tree$node.label))
+ape::nodelabels(ifelse(is.finite(support)&support>=95,tree$node.label,''),cex=.5,frame='none')
+mtext('Branch lengths not drawn to scale; labels show bootstrap support of at least 95',side=1,line=1,cex=.7)
+dev.off()

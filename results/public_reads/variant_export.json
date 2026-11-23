@@ -1,0 +1,9 @@
+{
+  "scope": "Passing haploid sequence differences; no antifungal resistance annotation or clinical interpretation",
+  "variant_counts": {
+    "SRR13710812": 0,
+    "SRR14802833": 0,
+    "SRR14802854": 1,
+    "SRR14802877": 3
+  }
+}

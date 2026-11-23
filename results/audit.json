@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "full_records": 2400,
+  "smoke_records": 48,
+  "smoke_matches_full": true,
+  "pinned_public_files": 9,
+  "raw_input_hashes_rechecked": true,
+  "public_samples": 4,
+  "public_tree_eligible": 0,
+  "synthetic_ml_tree": true
+}

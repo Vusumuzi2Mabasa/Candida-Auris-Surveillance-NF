@@ -1,0 +1,6 @@
+{
+  "repository": "CDCgov/mycosnp",
+  "commit": "916e431aa9888d93a4e0a3e55a57bfe74c310866",
+  "scope": "Upstream reduced demonstration read pairs and reference, not a new clinical cohort or complete original SRA runs",
+  "samples": 4
+}

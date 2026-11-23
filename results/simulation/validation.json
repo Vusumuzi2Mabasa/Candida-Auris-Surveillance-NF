@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "replicates": 100,
+  "records": 2400,
+  "synthetic_people": 80,
+  "source": "Entirely synthetic ancestry and metadata; public read QC is separate",
+  "clinical_threshold": false
+}
