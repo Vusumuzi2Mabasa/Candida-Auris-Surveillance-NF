@@ -1,0 +1,19 @@
+
+      N E X T F L O W
+      version 25.10.2 build 10555
+      created 28-11-2025 19:24 UTC (21:24 SAST)
+      cite doi:10.1038/nbt.3820
+      http://nextflow.io
+
+fastp 0.23.4
+
+Program: bwa (alignment via Burrows-Wheeler transformation)
+Version: 0.7.19-r1273
+Contact: Heng Li <hli@ds.dfci.harvard.edu>
+
+samtools 1.21
+Using htslib 1.24
+bcftools 1.25
+Using htslib 1.25
+IQ-TREE multicore version 2.4.0 for Linux x86 64-bit built Feb 12 2025
+Developed by Bui Quang Minh, Nguyen Lam Tung, Olga Chernomor, Heiko Schmidt,
