@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "records": 80,
+  "latent_parent_labels_used_for_inference": false,
+  "clinical_incidence_estimated": false,
+  "pair_count": 3160,
+  "candidate_links": 132,
+  "components_with_multiple_records": 12,
+  "all_80_records_retained": true,
+  "possible_ward_categories": 4,
+  "occupied_wards": 3,
+  "original_scientific_files_preserved": 40,
+  "tables": 5,
+  "figures": 4,
+  "synthetic_and_public_data_distinguished": true
+}

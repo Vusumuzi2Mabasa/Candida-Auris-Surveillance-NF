@@ -1,119 +1,153 @@
 ---
-title: "Simulation and public read QC for Candida auris surveillance"
+title: "Ward and temporal patterns in simulated Candida auris surveillance"
 author: "Vusumuzi Mabasa"
+date: "27 November 2026"
+subtitle: "Entirely synthetic outbreak pattern analysis with a separate public read QC component"
 format:
   docx:
+    reference-doc: epidemiology_reference.docx
     toc: false
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
-
-**Independent research portfolio. The outbreak benchmark is entirely simulated. Public fungal reads are a separate, reduced CDC demonstration dataset, not a clinical validation cohort.**
+```{r}
+library(flextable)
+```
 
 ## Abstract
 
-We evaluated candidate genomic links under incomplete sampling, missing ward metadata and poor sequence quality, using 100 independently seeded synthetic populations. A separate fungal sequencing exercise processed four reduced public read pairs from CDC's MycoSNP demonstration resources with fastp, BWA, samtools and haploid bcftools calling. A prespecified reference-callability gate determined whether public-data phylogenetics was justified. Nextflow orchestrated simulation, sequence processing and synthetic maximum-likelihood phylogenetics; R supplied statistical summaries and figures. The study demonstrates reproducibility and limitations of inference rather than clinical outbreak-detection accuracy.
+**Background.** An outbreak investigation asks where and when sampled isolates occur and whether genetic relatedness aligns with ward and temporal information. **Aim.** To describe these patterns in a fixed synthetic Candida auris surveillance example. **Methods.** We reanalysed the saved 80-record population, constructed ward-specific epidemic curves and admission timelines, and described genetic distances and candidate components. Parent and introduction labels were excluded from epidemiological inference. Reduced public CDC demonstration reads remained a separate sequencing QC component.
+
+**Results.** Eighty isolate records occupied three of the four possible ward categories; ward 4 had no sampled records. Of 3160 possible isolate pairs, 199 met the illustrative genetic cutoff and 132 also met ward and temporal compatibility. These formed 12 components containing multiple records. **Conclusion.** Joint ward, time and genetic descriptions narrow the interpretation of related isolates but do not establish acquisition rates or direct transmission.
 
 ## Introduction
 
-Candida auris surveillance needs appropriate sequence analysis and careful integration of hospital epidemiology. Closely related isolates can share ancestry without a direct transmission event. This project therefore distinguishes a known-truth computational experiment from public fungal read processing. It is relevant to antifungal-resistance and healthcare-associated infection research, but does not infer resistance phenotypes, identify occupational infections or reconstruct a real hospital outbreak.
+Genomic surveillance can identify related isolates, but epidemiological interpretation requires information about when and where people received care. The substantive question here is how the ward and time distribution of sampled records relates to genomic similarity. The previous candidate-link accuracy experiments are retained as supplementary methods work rather than the primary study outcome.
+
+### Aim and objectives
+
+The aim was to describe ward-associated and temporal patterns of synthetic isolate sampling and candidate genomic groupings. Objectives were to characterise records by ward and sampling day; display constructed admission overlap; describe genetic distances within and between wards; and identify candidate components under an explicit, illustrative ward-time-genetic definition.
 
 ## Methods
 
-### Synthetic ancestry and observation design
+### Design and records
 
-Each population contains 80 synthetic people, four ward categories and eight binary founder sequences across 600 variable sites. The first eight people and additional introductions with probability 0.12 seed new roots. Other people choose a parent from earlier generated people, inherit its genome and receive Poisson(2) binary substitutions. They share the parent's ward with probability 0.9; otherwise a ward is drawn uniformly. Parent-child sampling-date increments are uniform integers 1–8 days. Introductions receive dates 0–80. Admission and discharge are set at five days before and fifteen days after the generated date.
+This is a descriptive investigation of the first saved synthetic population from the existing generator, with 80 people and one isolate record per person. No people, genomes, dates or outcomes were regenerated. Identifier uniqueness, complete metadata, ordered admission/sample/discharge times and a symmetric zero-diagonal distance matrix were verified. Ward labels and sampling days are synthetic. The existing generator shares a parent's ward with probability 0.9 and produces descendants at later sampling days; therefore temporal and ward clustering partly reflect imposed assumptions.
 
-These assumptions are illustrative, not fitted C. auris epidemiology. Genomes contain no inferred fungal mutation hotspots, resistance loci, recombination or empirically calibrated evolution rate. Parent links are assumed transmission truth for evaluating candidate rules. Shared introduction ancestry does not make every within-root pair a direct transmission event.
+All records are sampled synthetic people, without a distinction between colonisation and clinical infection. There are no uninfected comparison patients, prospectively observed acquisition endpoints, ward census denominators or validated onset dates. Consequently we estimate neither incidence nor patient-level infection risks. Admission and discharge were constructed as sample day minus five and plus fifteen; they are not measured lengths of hospital stay. Only one ward is recorded per person, so patient movements cannot be reconstructed.
 
-The sequence fixture embeds the 600 binary states at fixed positions in an otherwise random 6-kb ancestor. It is explicitly nonbiological and does not represent a complete fungal genome. Both maximum-likelihood and neighbour-joining trees describe these fixtures, not observed fungal clades.
+### Genetic and epidemiological descriptions
 
-For individuals i and j, synthetic Hamming distance is
+Complete synthetic genetic distances count differences across 600 binary variable sites. Genetically close pairs had distance at most five. The fixed illustrative cutoff was inherited from the existing experiment and was not tuned using epidemiological results or latent parent labels. Epidemiological compatibility required the same ward, overlapping constructed stays and samples at most 30 days apart:
 
-$$d_{ij}=\sum_{k=1}^{600}\mathbf1(G_{ik}\ne G_{jk}).$$
+$$C_{ij}=I(d_{ij}\le5)I(w_i=w_j)I(a_i\le b_j)I(a_j\le b_i)I(|t_i-t_j|\le30).$$
 
-The genomic rule calls a candidate pair when both are sampled, pass the synthetic quality gate and have observed distance at most a cutoff. Cutoffs 2, 5 and 10 are prespecified, with 5 as the primary illustrative comparison. The integrated rule additionally requires observed matching wards, overlapping admissions and sampling dates within 30 days. These are not validated clinical thresholds.
+Here a and b are admission and discharge days. Components are connected sets of compatible pairs. Single-linkage chaining means that not every pair within a component necessarily satisfies the rule. Components are candidate groups, not proven transmission clusters. Latent parent/root labels are neither predictors nor an observed clinical gold standard in this analysis.
 
-Four paired scenarios use the same underlying population and random numbers: complete observations; 60% independent person sampling; 25% independent ward missingness; and poor sequence quality, which excludes approximately 25% of people and adds twice a Poisson(1) count to pair distances. This observation model approximates loss of reliable sequence and erroneous distances. It does not model raw-base errors or calculate actual synthetic read depth.
+Ward counts and weekly sampling distributions describe the fixed records. Median and interquartile genetic distances are descriptive. Pairs share individuals and are not independent; no conventional pairwise significance tests or binomial confidence intervals were applied. With no infection-free cohort, fitting a risk-factor regression would answer an unsupported question.
 
-For true parent edges E and called pairs C,
+An existing maximum-likelihood tree of nonbiological sequence fixtures supplies a genetic display. Forty identifiers S1 through S40 were fixed for display readability; all 80 records enter the descriptive and candidate analyses. The full 80-tip tree remains available. Ward colours do not identify real fungal clades or direction of transmission. No molecular clock, antifungal-resistance locus or empirically calibrated fungal mutation process is assumed.
 
-$$TP=|E\cap C|,\quad FP=|C\setminus E|,\quad FN=|E\setminus C|.$$
+### Separate public read component
 
-$$\mathrm{Precision}=\frac{TP}{TP+FP},\qquad\mathrm{Sensitivity}=\frac{TP}{TP+FN}.$$
-
-Unsampled or failed-quality true edges remain in the population-sensitivity denominator. Precision is undefined when no links are called; valid-replicate counts are retained. Relatives and pairs are dependent, so uncertainty is computed across independent population replicates, not individual pairs:
-
-$$\bar\theta\ \pm\ t_{0.975,R-1}s_\theta/\sqrt R,\qquad R=100.$$
-
-These are Monte Carlo intervals for the simulated average, not clinical confidence intervals. Paired method differences are exported separately. The script checks true-edge accounting, metric ranges and symmetric distances.
-
-### Synthetic phylogenetics
-
-IQ-TREE fits GTR+G to the full 6-kb alignment, including invariant sites, with 1,000 ultrafast bootstrap replicates, two threads and a fixed seed. Including invariant positions avoids SNP-only ascertainment treatment. R ape constructs a neighbour-joining comparator from complete synthetic distances. Display roots and branch support do not identify transmission direction or validate a direct link.
-
-### Public fungal read execution check
-
-Four reduced read pairs, labelled SRR13710812, SRR14802833, SRR14802854 and SRR14802877, and the supplied c_auris_test.fasta reference are downloaded from CDCgov/mycosnp commit 916e431aa9888d93a4e0a3e55a57bfe74c310866. Source URLs, byte sizes and SHA256 checksums are retained. These files are upstream demonstration subsets, not complete SRA runs. No clinical metadata or resistance labels are inferred from their identifiers.
-
-fastp performs paired-read QC, BWA aligns to the supplied reference and samtools sorts, indexes and summarises coverage. bcftools uses haploid calls with mapping quality at least 30, base quality at least 20, call QUAL at least 20 and depth at least five. Coverage summaries and a depth-five callability fraction are exported. The prespecified public-tree gate requires at least 90% of reference positions with depth at least five for each included sample. Mapping-derived callability is not species confirmation, comprehensive fungal QC, diagnostic sensitivity or proof of a negative result.
-
-This compact exercise is not a complete MycoSNP execution. It does not implement duplicate masking, clade-specific reference selection, complex repeat handling, mixed-infection assessment or antifungal-resistance interpretation. Subsampled reads cannot support conclusions about the original full sequencing runs.
+Four reduced CDC MycoSNP demonstration read pairs underwent the previously completed fastp, BWA, samtools and haploid bcftools workflow. They did not meet the reference-callability requirement for a defensible public-data phylogeny. These data are retained as a QC example, not combined with the synthetic population and not presented as observed hospital epidemiology.
 
 ## Results
 
-All 100 populations completed, producing 2,400 scenario-threshold-method records. The primary-cutoff results show how requiring epidemiological agreement changes precision and recovery of planted direct edges. Missing ward information makes that agreement unavailable for some true edges. Other relatives can remain genomically close without being parent-child pairs.
+### Ward and temporal distributions
 
-| Scenario | Rule | Precision | Population sensitivity | Replicates |
-| --- | --- | --- | --- | --- |
-| baseline | genomic | 0.272 | 0.983 | 100 |
-| missing_wards | genomic | 0.272 | 0.983 | 100 |
-| poor_sequence | genomic | 0.352 | 0.426 | 100 |
-| sparse_sampling | genomic | 0.269 | 0.355 | 100 |
-| baseline | genomic_metadata | 0.373 | 0.913 | 100 |
-| missing_wards | genomic_metadata | 0.373 | 0.511 | 100 |
-| poor_sequence | genomic_metadata | 0.457 | 0.399 | 100 |
-| sparse_sampling | genomic_metadata | 0.374 | 0.329 | 100 |
+The ward table defines the sampling distribution and retains the empty fourth ward category. No records were sampled in ward 4. Different ward counts describe this generated sample, without establishing different infection risks among all admitted patients.
 
-![Candidate-link performance and Monte Carlo uncertainty](../results/simulation/candidate_link_accuracy.png)
+::: {custom-style="Table Caption"}
+Table 1 Ward distribution and sampling times of synthetic isolate records
+:::
 
-Different cutoffs change the balance between missed edges and false candidate links. The full grid is retained, with no truth-driven optimisation of a single cutoff.
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/ward.rds")
+```
 
-![Sensitivity to illustrative distance cutoffs](../results/simulation/threshold_sensitivity.png)
+The epidemic curves show where sampling events accumulate over relative simulation days. Descendant sampling dates are generated after their parent dates, so concentrations over time are expected under the model. They should not be read as an observed epidemic in any hospital.
 
-The maximum-likelihood tree below comes from synthetic observed sequence fixtures. Its circular topology is displayed without proportional branch lengths for readability; the full branch-length Newick is retained. Node labels show bootstrap support of at least 95. Support measures genetic split stability under the fitted model; it cannot distinguish direct transmission from common ancestry.
+![Figure 1 Ward specific sampling curves in the synthetic surveillance population](../epidemiology/figures/epidemic_curve.png){width=6.3in}
 
-![Maximum-likelihood tree of synthetic sequences](../results/simulation/synthetic_ml_phylogeny.png)
+Constructed stays reveal which records could overlap in the same ward. Because every stay is imposed around its sample date, overlap describes the fixture design rather than independently measured patient contact.
 
-### Public read callability
+![Figure 2 Sampling dates and constructed ward admission windows](../epidemiology/figures/ward_timeline.png){width=6.3in}
 
-| Demo sample | Reference positions | Depth at least 5 | Callable fraction | Passes 90% gate |
-| --- | --- | --- | --- | --- |
-| SRR13710812 | 12365959 | 1836 | 0.0001 | 0 |
-| SRR14802833 | 12365959 | 12962 | 0.0010 | 0 |
-| SRR14802854 | 12365959 | 28018 | 0.0023 | 0 |
-| SRR14802877 | 12365959 | 23360 | 0.0019 | 0 |
+### Candidate groupings and genomic relatedness
 
-0 of four reduced demonstration samples passed the 90% callability gate. No public-data phylogenetic tree is inferred from these low-coverage subsets. This is a quality-gate result, not an assessment of the complete original SRA data or organism absence.
+Genetic proximity and ward-time compatibility describe different restrictions on the same records. The table reports the number of pairs satisfying each restriction. Counts overlap and should not be summed as mutually exclusive categories.
 
-![Reference callability in the reduced public fungal reads](../results/public_summary/public_read_callability.png)
+::: {custom-style="Table Caption"}
+Table 2 Descriptive pair counts under the stated candidate link definition
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/pairs.rds")
+```
+
+Adding ward and temporal compatibility reduces the set of genetically close candidate pairs. This is a descriptive narrowing of possible links, not an estimate of sensitivity, specificity or the number of true transmissions.
+
+![Figure 3 Candidate pair counts under the fixed compatibility rule](../epidemiology/figures/candidate_links.png){width=6.3in}
+
+::: {custom-style="Table Caption"}
+Table 3 Connected components containing at least two records
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/components.rds")
+```
+
+The genetic-distance summaries describe the distributions within and across recorded wards. The tree provides a complementary view of genetic similarity, with ward labels supplying epidemiological context. Similar tips may share ancestry without direct contact; matching ward colours do not establish the location of acquisition.
+
+::: {custom-style="Table Caption"}
+Table 4 Synthetic genetic distances by recorded ward agreement
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/distances.rds")
+```
+
+![Figure 4 Prespecified 40 tip display from the existing synthetic maximum likelihood tree](../epidemiology/figures/synthetic_phylogeny.png){width=6.3in}
 
 ## Discussion
 
-The simulations demonstrate why genomic and epidemiological evidence answer related but distinct questions. Apparent precision gains depend on deliberately generated ancestry and hospital metadata; requiring metadata can also remove true links. The public exercise adds hands-on fungal read QC, mapping and haploid calling, while the callability gate prevents an unsupported public phylogeny. Neither branch estimates transmission accuracy in real patients.
+This investigation centres on the ward and temporal pattern of sampled records and the interpretation of genetic groupings. It demonstrates how a descriptive outbreak analysis can report a defined population, epidemic curves, ward overlap and genomic context without requiring a comparison of algorithms. Its candidate components are operational groupings whose interpretation remains conditional on the cutoff and available metadata.
 
-Limitations include simple nonbiological genomes, arbitrary branch mutation counts and cutoffs, uncalibrated admission windows, random rather than contact-constrained parents, and an approximate poor-quality model. Patient, environmental and staff sampling are not jointly modelled. There are no antifungal susceptibility measurements or resistance-mutation analyses. The design must not be represented as a validated C. auris transmission pipeline or direct occupational-exposure study.
+The main constraints are the absence of nonsampled or infection-free patients, constructed stays, one ward per record, and an ancestry model deliberately producing ward and time clustering. The binary genetic fixture is not a real fungal genome. These limitations prevent incidence estimation, risk-factor regression, clinical antifungal inference and reconstruction of direct transmission. The small public read subsets cannot fill those gaps. Missing metadata and incomplete ascertainment remain important practical concerns; their previously recorded benchmarks are preserved as supporting sensitivity work.
 
 ## Conclusion
 
-The project provides an auditable simulation benchmark and a separate public fungal read-processing check. Real surveillance requires complete appropriately selected reads, clade-aware references, organism-specific QC, reliable epidemiological metadata and independent evaluation. The implementation and its limits are documented together.
+The synthetic surveillance records support descriptive epidemiological questions about ward, sampling time and candidate relatedness. They do not support clinical acquisition rates or patient-level causal claims. The report therefore presents distributions, timelines and genomic context as its primary findings.
+
+## Supplementary public read QC and original benchmarks
+
+The public read QC table records why those reduced inputs do not justify a public phylogeny. The original repeated simulations, candidate-link accuracy summaries and sequencing audit remain unchanged and are documented in the archived manuscript.
+
+::: {custom-style="Table Caption"}
+Table S1 Preserved QC for reduced public demonstration reads
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/public_qc.rds")
+```
 
 ## Reproducibility
 
-`nextflow run main.nf` runs 100 simulation replicates and synthetic maximum-likelihood phylogenetics. `-profile smoke --outdir results-smoke` uses two replicates. `python3 scripts/fetch_public.py` downloads the pinned demonstration inputs; `nextflow run public_reads.nf` processes them separately. The supplied environment file describes Linux dependencies. Local Toshiba commands, report generation and resource paths are recorded in `RUN_WORKFLOW.txt`. References and reads remain in the ignored cache. Compact results, input checksums, scripts and figures are versioned.
+Run `Rscript --vanilla epidemiology/analysis.R --report` from the root with the recorded R packages and Quarto installed. This reuses saved metadata, distances and tree outputs, generates descriptive tables and figures, verifies original hashes and renders the Word report. Existing Nextflow workflows remain available through `main.nf` and `public_reads.nf`; the original execution protocol is retained in `RUN_WORKFLOW.txt`.
+
+The analysis has no NICD or CDC affiliation or endorsement. Public source provenance and the original tool/database versions remain recorded with the sequencing outputs. No new sequencing tools, reference downloads or clinical thresholds were introduced for this refocus.
 
 ## References
 
-- CDC MycoSNP demonstration resources: https://github.com/CDCgov/mycosnp/tree/916e431aa9888d93a4e0a3e55a57bfe74c310866/demo
-- CDC MycoSNP Nextflow workflow: https://github.com/CDCgov/mycosnp-nf
-- Rhodes et al. Genomic epidemiology of the UK outbreak of the emerging human fungal pathogen Candida auris (2018). https://doi.org/10.1038/s41426-018-0045-x
-- Clade distribution of Candida auris in South Africa using whole genome sequencing of clinical and environmental isolates (2021). https://doi.org/10.1080/22221751.2021.1944323
+1. NICD Centre for Healthcare Associated Infections Antimicrobial Resistance and Mycoses. [Surveillance context](https://www.nicd.ac.za/centres/centre-for-healthcare-associated-infections-antimicrobial-resistance-and-mycoses/).
+2. CDC MycoSNP. [Public workflow and demonstration resources](https://github.com/CDCgov/mycosnp-nf).
+
